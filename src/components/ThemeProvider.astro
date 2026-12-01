@@ -12,12 +12,19 @@
 		},
 	};
 
-	function getUserPref() {
-		const storedTheme = typeof localStorage !== "undefined" && localStorage.getItem("theme");
-		return storedTheme || (lightModePref.matches ? "light" : "dark");
+	function getStoredTheme() {
+		const storedTheme =
+			typeof localStorage !== "undefined" && localStorage.getItem("theme");
+		return storedTheme === "light" || storedTheme === "dark"
+			? storedTheme
+			: null;
 	}
 
-	function setTheme(newTheme) {
+	function getUserPref() {
+		return getStoredTheme() || (lightModePref.matches ? "light" : "dark");
+	}
+
+	function setTheme(newTheme, persist = false) {
 		if (newTheme !== "light" && newTheme !== "dark") {
 			return console.warn(
 				`Invalid theme value '${newTheme}' received. Expected 'light' or 'dark'.`,
@@ -31,16 +38,17 @@
 		root.style.color = fallback.color;
 		root.style.colorScheme = newTheme;
 
-		// root already set to newTheme, exit early
-		if (newTheme === root.getAttribute("data-theme")) {
-			return;
+		if (newTheme !== root.getAttribute("data-theme")) {
+			root.setAttribute("data-theme", newTheme);
 		}
 
-		root.setAttribute("data-theme", newTheme);
-
-		if (typeof localStorage !== "undefined") {
+		if (persist && typeof localStorage !== "undefined") {
 			localStorage.setItem("theme", newTheme);
 		}
+
+		document.dispatchEvent(
+			new CustomEvent("theme-changed", { detail: { theme: newTheme } }),
+		);
 	}
 
 	// initial setup
@@ -66,10 +74,12 @@
 
 		// listen for theme-change custom event, fired in src/components/ThemeToggle.astro
 		document.addEventListener("theme-change", (e) => {
-			setTheme(e.detail.theme);
+			setTheme(e.detail.theme, true);
 		});
 
-		// listen for prefers-color-scheme change.
-		lightModePref.addEventListener("change", (e) => setTheme(e.matches ? "light" : "dark"));
+		// Follow the system only until the reader chooses a theme explicitly.
+		lightModePref.addEventListener("change", (e) => {
+			if (!getStoredTheme()) setTheme(e.matches ? "light" : "dark");
+		});
 	}
 </script>
