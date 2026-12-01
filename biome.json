@@ -32,7 +32,7 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true,
+			"preset": "recommended",
 			"a11y": {
 				"noSvgWithoutTitle": "off"
 			},
@@ -60,6 +60,7 @@
 		}
 	},
 	"html": { "formatter": { "selfCloseVoidElements": "always" } },
+	"markdown": { "formatter": { "enabled": false } },
 	"css": {
 		"parser": {
 			"tailwindDirectives": true
