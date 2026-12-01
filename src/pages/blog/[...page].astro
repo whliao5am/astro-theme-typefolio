@@ -7,6 +7,7 @@ import Pagination from "@/components/Paginator.astro";
 import { getAllPosts, getUniqueTags, groupPostsByYear } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { collectionDateSort } from "@/utils/date";
+import { getTagUrl } from "@/utils/tag-url";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const ENABLE_POSTS_PAGINATION = false;
@@ -141,7 +142,7 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 					<ul class="flex flex-wrap gap-x-2 gap-y-1">
 						{uniqueTags.map((tag) => (
 							<li>
-								<a class="typefolio-link-lighter flex items-center justify-center" href={`/tags/${tag}/`}>
+								<a class="typefolio-link-lighter flex items-center justify-center" href={getTagUrl(tag)}>
 									<span aria-hidden="true">#</span>
 									<span class="sr-only">View all posts with the tag</span>
 									{tag}

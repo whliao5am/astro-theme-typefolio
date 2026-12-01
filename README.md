@@ -300,6 +300,11 @@ end while
 
 ### Tag Frontmatter
 
+Tag labels may contain spaces, Unicode, and punctuation. Simple tag URLs such as `/tags/markdown/`
+stay unchanged. Other characters are escaped into stable URL-safe slugs (for example, `c#` becomes
+`/tags/c~23~/`), while the original label remains visible. Use the generated tag links rather than
+constructing a URL from the label. Escaping is collision-free, including literal tildes.
+
 | Property      | Description                           |
 | :------------ | :------------------------------------ |
 | `title`       | Optional custom tag page title.       |
