@@ -2,10 +2,10 @@
 
 ![Typefolio banner](./.github/assets/readme-banner.png)
 
-[![Astro 5](https://img.shields.io/badge/Astro-5.18-FF5D01?logo=astro&logoColor=white)](https://astro.build/)
-[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.2-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![TypeScript 5](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Node.js 22](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Astro 7](https://img.shields.io/badge/Astro-7.4-FF5D01?logo=astro&logoColor=white)](https://astro.build/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![TypeScript 6](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js 24](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/970d38f7-2f07-45b6-a7bc-3d39f7d2c217/deploy-status)](https://app.netlify.com/projects/sweet-concha-5f5cbf/deploys)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f)](./LICENSE)
@@ -155,6 +155,10 @@ pnpm preview
 | `pnpm hooks:run`     | Run both the `pre-commit` and `pre-push` hook suites manually  |
 
 ## Configure
+
+Use Node.js 24 LTS (24.15.0 or newer, as selected by `.nvmrc`) and pnpm 10.34.9.
+The project explicitly uses the Unified Markdown processor to preserve its remark/rehype plugins in
+Astro 7, and MDX inherits that configuration.
 
 - Edit `src/site.config.ts` to update the site title, author, description, locale, menu links, URL, and Giscus configuration.
   - Set `siteConfig.url` to your own production domain.

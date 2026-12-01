@@ -1,6 +1,6 @@
 import fs from "node:fs";
 // Rehype plugins
-import { rehypeHeadingIds } from "@astrojs/markdown-remark";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@tailwindcss/vite";
@@ -29,6 +29,8 @@ import { expressiveCodeOptions, siteConfig } from "./src/site.config";
 // https://astro.build/config
 export default defineConfig({
 	site: siteConfig.url,
+	// Preserve spaces between inline elements when upgrading from Astro 5.
+	compressHTML: true,
 	integrations: [
 		expressiveCode(expressiveCodeOptions),
 		icon(),
@@ -71,36 +73,39 @@ export default defineConfig({
 		}),
 	],
 	markdown: {
-		rehypePlugins: [
-			rehypeHeadingIds,
-			[rehypeAutolinkHeadings, { behavior: "wrap", properties: { className: ["not-prose"] } }],
-			[
-				rehypeExternalLinks,
-				{
-					rel: ["noreferrer", "noopener"],
-					target: "_blank",
-				},
+		// Keep the remark/rehype pipeline shared by Markdown and MDX.
+		processor: unified({
+			rehypePlugins: [
+				rehypeHeadingIds,
+				[rehypeAutolinkHeadings, { behavior: "wrap", properties: { className: ["not-prose"] } }],
+				[
+					rehypeExternalLinks,
+					{
+						rel: ["noreferrer", "noopener"],
+						target: "_blank",
+					},
+				],
+				rehypePseudocodeMath,
+				rehypeKatex,
+				rehypeUnwrapImages,
 			],
-			rehypePseudocodeMath,
-			rehypeKatex,
-			rehypeUnwrapImages,
-		],
-		remarkPlugins: [
-			remarkImageWidth,
-			remarkReadingTime,
-			remarkMath,
-			remarkDirective,
-			remarkTextColor,
-			remarkPseudocode,
-			remarkGithubCard,
-			remarkAdmonitions,
-			remarkPostBacklinks,
-		],
-		remarkRehype: {
-			footnoteLabelProperties: {
-				className: [""],
+			remarkPlugins: [
+				remarkImageWidth,
+				remarkReadingTime,
+				remarkMath,
+				remarkDirective,
+				remarkTextColor,
+				remarkPseudocode,
+				remarkGithubCard,
+				remarkAdmonitions,
+				remarkPostBacklinks,
+			],
+			remarkRehype: {
+				footnoteLabelProperties: {
+					className: [""],
+				},
 			},
-		},
+		}),
 	},
 	vite: {
 		server: {

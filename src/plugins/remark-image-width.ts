@@ -28,10 +28,11 @@ function addImageWidth(node: Image, width: string) {
 	const data = node.data;
 	data.hProperties ??= {};
 	const properties = data.hProperties;
-	const existingClassNames = Array.isArray(properties.className)
-		? properties.className.map(String)
-		: typeof properties.className === "string"
-			? properties.className.split(/\s+/)
+	const className: unknown = properties.className;
+	const existingClassNames = Array.isArray(className)
+		? className.map(String)
+		: typeof className === "string"
+			? className.split(/\s+/)
 			: [];
 
 	properties.className = [...new Set([...existingClassNames, IMAGE_WIDTH_CLASS])];

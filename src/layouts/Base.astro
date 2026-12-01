@@ -76,11 +76,11 @@ const {
 
 			const applyPanguToMain = () => {
 				const mainEl = document.getElementById("main");
-				if (mainEl) pangu.spacingNode(mainEl);
+				if (mainEl) pangu.spaceNode(mainEl);
 			};
 			const onPageLoad = () => {
 				ensureSpeculationRules();
-				pangu.autoSpacingPage();
+				pangu.autoSpacePage();
 				applyPanguToMain();
 			};
 
