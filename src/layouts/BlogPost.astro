@@ -35,7 +35,7 @@ const wide = blogLayoutConfig.articleWidth === "80ch";
 		title,
 	}}
 >
-	<article class="grow wrap-break-words" data-pagefind-body>
+	<article class="grow wrap-break-word" data-pagefind-body>
 		<div id="blog-hero" class="mb-9"><Masthead content={post} readingTime={readingTime} /></div>
 		<div class="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
 			{!!headings.length && <TOC headings={headings} wide={wide} />}
