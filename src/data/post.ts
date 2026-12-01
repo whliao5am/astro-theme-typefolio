@@ -1,4 +1,5 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
+import { resolvePostLinkToId } from "@/utils/backlinks";
 import { collectionDateSort } from "@/utils/date";
 
 /** filter out draft posts based on the environment */
@@ -19,21 +20,24 @@ export async function getBacklinksForPost(postId: string): Promise<CollectionEnt
 
 async function createBacklinksByPostMap(): Promise<Map<string, CollectionEntry<"blog">[]>> {
 	const posts = await getAllPosts();
-	const postsById = new Map(posts.map((post) => [post.id, post]));
+	const postsById = new Map(posts.map((post) => [post.id.normalize("NFC"), post]));
 	const backlinksByPost = new Map<string, CollectionEntry<"blog">[]>();
 
 	for (const sourcePost of posts) {
 		const { remarkPluginFrontmatter } = await render(sourcePost);
-		const outboundPostLinks = new Set<string>(
-			((remarkPluginFrontmatter.outboundPostLinks as string[] | undefined) ?? []).filter(Boolean),
+		const outboundPostHrefs = new Set<string>(
+			((remarkPluginFrontmatter.outboundPostHrefs as string[] | undefined) ?? []).filter(Boolean),
 		);
 
-		for (const targetPostId of outboundPostLinks) {
-			if (targetPostId === sourcePost.id || !postsById.has(targetPostId)) continue;
+		for (const href of outboundPostHrefs) {
+			// Resolve relative links using the collection ID, including custom frontmatter slugs.
+			const targetPostId = resolvePostLinkToId(href, { currentPostId: sourcePost.id });
+			const targetPost = targetPostId ? postsById.get(targetPostId) : undefined;
+			if (!targetPost || targetPost.id === sourcePost.id) continue;
 
-			const backlinks = backlinksByPost.get(targetPostId) ?? [];
+			const backlinks = backlinksByPost.get(targetPost.id) ?? [];
 			backlinks.push(sourcePost);
-			backlinksByPost.set(targetPostId, backlinks);
+			backlinksByPost.set(targetPost.id, backlinks);
 		}
 	}
 
