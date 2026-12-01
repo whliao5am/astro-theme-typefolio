@@ -17,7 +17,8 @@ interface Props {
 const { post } = Astro.props;
 const { ogImage, title, description, updatedDate, publishDate, tldr, giscus } = post.data;
 const socialImage = ogImage ?? `/og-image/${post.id}.png`;
-const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
+const articleDate = publishDate.toISOString();
+const articleModifiedDate = updatedDate?.toISOString();
 const { headings, remarkPluginFrontmatter } = await render(post);
 const backlinks = await getBacklinksForPost(post.id);
 const readingTime: string = remarkPluginFrontmatter.readingTime;
@@ -28,6 +29,7 @@ const wide = blogLayoutConfig.articleWidth === "80ch";
 	wide={wide}
 	meta={{
 		articleDate,
+		articleModifiedDate,
 		description,
 		ogImage: socialImage,
 		title,
