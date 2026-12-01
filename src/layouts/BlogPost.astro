@@ -75,20 +75,40 @@ const wide = blogLayoutConfig.articleWidth === "80ch";
 </BaseLayout>
 
 <script>
-	const scrollBtn = document.getElementById("to-top-btn") as HTMLButtonElement;
-	const targetHeader = document.getElementById("blog-hero") as HTMLDivElement;
+	let disposeScrollButton: (() => void) | undefined;
 
-	function callback(entries: IntersectionObserverEntry[]) {
-		entries.forEach((entry) => {
-			// only show the scroll to top button when the heading is out of view
-			scrollBtn.dataset.show = (!entry.isIntersecting).toString();
-		});
+	function cleanupScrollButton() {
+		disposeScrollButton?.();
+		disposeScrollButton = undefined;
 	}
 
-	scrollBtn.addEventListener("click", () => {
-		document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
-	});
+	function initScrollButton() {
+		cleanupScrollButton();
+		const scrollBtn = document.getElementById("to-top-btn");
+		const targetHeader = document.getElementById("blog-hero");
+		if (!(scrollBtn instanceof HTMLButtonElement) || !targetHeader) return;
 
-	const observer = new IntersectionObserver(callback);
-	observer.observe(targetHeader);
+		const controller = new AbortController();
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				// Only show the scroll to top button when the heading is out of view.
+				scrollBtn.dataset.show = (!entry.isIntersecting).toString();
+			}
+		});
+
+		scrollBtn.addEventListener(
+			"click",
+			() => document.documentElement.scrollTo({ behavior: "smooth", top: 0 }),
+			{ signal: controller.signal },
+		);
+		observer.observe(targetHeader);
+		disposeScrollButton = () => {
+			controller.abort();
+			observer.disconnect();
+		};
+	}
+
+	document.addEventListener("astro:before-swap", cleanupScrollButton);
+	document.addEventListener("astro:page-load", initScrollButton);
+	initScrollButton();
 </script>

@@ -30,7 +30,16 @@ const toc = generateToc(headings);
 </details>
 
 <script>
+	let disposeToc: (() => void) | undefined;
+
+	function cleanupTocObserver() {
+		disposeToc?.();
+		disposeToc = undefined;
+	}
+
 	function initTocObserver() {
+		cleanupTocObserver();
+
 		const toc = document.querySelector("[data-toc]");
 		if (!(toc instanceof HTMLElement)) return;
 
@@ -49,6 +58,12 @@ const toc = generateToc(headings);
 
 		let activeId = "";
 		let observer: IntersectionObserver | undefined;
+		const controller = new AbortController();
+		const { signal } = controller;
+		disposeToc = () => {
+			controller.abort();
+			observer?.disconnect();
+		};
 
 		const setActiveLink = (nextId: string) => {
 			if (activeId === nextId) return;
@@ -97,18 +112,22 @@ const toc = generateToc(headings);
 		};
 
 		for (const link of links) {
-			link.addEventListener("click", () => {
-				setActiveLink(decodeURIComponent(link.hash.slice(1)));
-			});
+			link.addEventListener(
+				"click",
+				() => setActiveLink(decodeURIComponent(link.hash.slice(1))),
+				{ signal },
+			);
 		}
 
-		window.addEventListener("hashchange", syncActiveLink);
-		window.addEventListener("resize", observeHeadings);
+		window.addEventListener("hashchange", syncActiveLink, { signal });
+		window.addEventListener("resize", observeHeadings, { signal });
 
-		desktopMedia.addEventListener("change", observeHeadings);
+		desktopMedia.addEventListener("change", observeHeadings, { signal });
 
 		observeHeadings();
 	}
 
+	document.addEventListener("astro:before-swap", cleanupTocObserver);
+	document.addEventListener("astro:page-load", initTocObserver);
 	initTocObserver();
 </script>
