@@ -21,46 +21,10 @@ export const remarkGithubCard: Plugin<[], Root> = () => (tree) => {
 			: repoName; // Remove leading URL
 
 		const repoParts = repoName.split("/");
-		const SimpleUUID = `GC-${crypto.randomUUID()}`;
 		const realUrl = `https://github.com/${repoName}`;
 
 		// If its a repo link
 		if (repoParts.length > 1) {
-			const script = h("script", {}, [
-				{
-					type: "text",
-					value: `
-				fetch('https://api.github.com/repos/${repoName}', { referrerPolicy: "no-referrer" })
-					.then(response => response.json())
-					.then(data => {
-						const t = document.getElementById('${SimpleUUID}');
-						t.classList.remove("gh-loading");
-
-						if (data.description) {
-							t.querySelector('.gh-description').innerText = data.description.replace(/:[a-zA-Z0-9_]+:/g, '');
-						} else {
-							t.querySelector('.gh-description').style.display = 'none';
-						}
-						if (data.language) t.querySelector('.gh-language').innerText = data.language;
-        		t.querySelector('.gh-forks').innerText = Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(data.forks).replaceAll("\u202f", '');
-        		t.querySelector('.gh-stars').innerText = Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(data.stargazers_count).replaceAll("\u202f", '');
-						const avatarEl = t.querySelector('.gh-avatar');
-        		avatarEl.style.backgroundImage = 'url(' + data.owner.avatar_url + ')';
-
-						if (data.license?.spdx_id) {
-							t.querySelector('.gh-license').innerText = data.license?.spdx_id
-						} else {
-							t.querySelector('.gh-license').style.display = 'none';
-						};
-					})
-				.catch(err => {
-        	document.getElementById('${SimpleUUID}').classList.add("gh-error")
-         	console.warn("[GITHUB-CARD] Error loading card for ${repoName} | ${SimpleUUID}.", err)
-      	})
-			`,
-				},
-			]);
-
 			const hTitle = h("div", { class: "gh-title title" }, [
 				h("span", { class: "gh-avatar" }),
 				h("a", { class: "gh-text not-prose typefolio-link", href: realUrl }, [
@@ -86,60 +50,45 @@ export const remarkGithubCard: Plugin<[], Root> = () => (tree) => {
 			parent.children.splice(
 				index,
 				1,
-				h("div", { id: SimpleUUID, class: "github-card gh-loading" }, [
-					hTitle,
-					hDescription,
-					hChips,
-					script,
-				]),
+				h(
+					"github-card",
+					{
+						class: "github-card gh-loading block",
+						"data-github-kind": "repo",
+						"data-github-name": repoName,
+					},
+					[hTitle, hDescription, hChips],
+				),
 			);
 		}
 
 		// If its a user link
 		else if (repoParts.length === 1) {
-			const script = h("script", {}, [
-				{
-					type: "text",
-					value: `
-				fetch('https://api.github.com/users/${repoName}', { referrerPolicy: "no-referrer" })
-					.then(response => response.json())
-					.then(data => {
-						const t = document.getElementById('${SimpleUUID}');
-						t.classList.remove("gh-loading");
-
-						const avatarEl = t.querySelector('.gh-avatar');
-        		avatarEl.style.backgroundImage = 'url(' + data.avatar_url + ')';
-						t.querySelector('.gh-followers').innerText = Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(data.followers).replaceAll("\u202f", '');
-						t.querySelector('.gh-repositories').innerText = Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(data.public_repos).replaceAll("\u202f", '');
-						if (data.location) t.querySelector('.gh-region').innerText = data.location;
-
-					})
-				.catch(err => {
-        	const c = document.getElementById('${SimpleUUID}').classList.add("gh-error")
-         	console.warn("[GITHUB-CARD] Error loading card for ${repoName} | ${SimpleUUID}.", err)
-      	})
-			`,
-				},
-			]);
-
 			parent.children.splice(
 				index,
 				1,
-				h("div", { id: SimpleUUID, class: "github-card gh-simple gh-loading" }, [
-					h("div", { class: "gh-title title" }, [
-						h("span", { class: "gh-avatar" }),
-						h("a", { class: "gh-text not-prose typefolio-link", href: realUrl }, [
-							{ type: "text", value: repoParts[0] },
+				h(
+					"github-card",
+					{
+						class: "github-card gh-simple gh-loading block",
+						"data-github-kind": "user",
+						"data-github-name": repoName,
+					},
+					[
+						h("div", { class: "gh-title title" }, [
+							h("span", { class: "gh-avatar" }),
+							h("a", { class: "gh-text not-prose typefolio-link", href: realUrl }, [
+								{ type: "text", value: repoParts[0] },
+							]),
+							h("span", { class: "gh-icon" }),
 						]),
-						h("span", { class: "gh-icon" }),
-					]),
-					h("div", { class: "gh-chips" }, [
-						h("span", { class: "gh-followers" }, [{ type: "text", value: "00K" }]),
-						h("span", { class: "gh-repositories" }, [{ type: "text", value: "00K" }]),
-						h("span", { class: "gh-region" }, [{ type: "text", value: "" }]),
-					]),
-					script,
-				]),
+						h("div", { class: "gh-chips" }, [
+							h("span", { class: "gh-followers" }, [{ type: "text", value: "00K" }]),
+							h("span", { class: "gh-repositories" }, [{ type: "text", value: "00K" }]),
+							h("span", { class: "gh-region" }, [{ type: "text", value: "" }]),
+						]),
+					],
+				),
 			);
 		}
 	});
