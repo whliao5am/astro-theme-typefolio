@@ -8,8 +8,11 @@ type RenderNode = PhrasingContent | ReturnType<typeof h>;
 const META_VALUE_PATTERN = (name: string) =>
 	new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|([^\\s]+))`, "i");
 const KEYWORD_PATTERN =
-	/(\/\/.*|\{[^{}]*\}|\b(?:end\s+(?:if|for|while|repeat)|else\s+if|if|then|else|for|while|repeat|until|do|return|break|continue)\b)/gi;
+	/\b(?:end\s+(?:if|for|while|repeat)|else\s+if|if|then|else|for|while|repeat|until|do|return|break|continue)\b/gi;
 const INLINE_MATH_PATTERN = /\$([^$\n]+)\$/g;
+// Match complete comments before splitting their contents into math and text.
+// Math tokens also protect TeX braces from being interpreted as comment delimiters.
+const INLINE_TOKEN_PATTERN = /\$([^$\n]+)\$|\/\/.*|\{(?:\$[^$\n]+\$|[^{}$]|\$(?![^$\n]+\$))*\}/g;
 const MAX_ALGORITHM_NUMBER = 999;
 const MAX_INDENT_LEVEL = 12;
 
@@ -36,36 +39,40 @@ function parseText(value: string): RenderNode[] {
 		const start = match.index ?? 0;
 		if (start > cursor) nodes.push({ type: "text", value: value.slice(cursor, start) });
 
-		const token = match[0];
-		if (token.startsWith("//") || (token.startsWith("{") && token.endsWith("}"))) {
-			nodes.push(h("span", { class: "pseudocode-comment" }, [{ type: "text", value: token }]));
-		} else {
-			nodes.push({
-				children: [{ type: "text", value: token } satisfies Text],
-				type: "strong",
-			} satisfies Strong);
-		}
+		nodes.push({
+			children: [{ type: "text", value: match[0] } satisfies Text],
+			type: "strong",
+		} satisfies Strong);
 
-		cursor = start + token.length;
+		cursor = start + match[0].length;
 	}
 
 	if (cursor < value.length) nodes.push({ type: "text", value: value.slice(cursor) });
 	return nodes;
 }
 
-function parseInline(value: string): RenderNode[] {
+function parseInline(value: string, inComment = false): RenderNode[] {
 	const nodes: RenderNode[] = [];
+	const pattern = inComment ? INLINE_MATH_PATTERN : INLINE_TOKEN_PATTERN;
+	const appendText = (text: string) => {
+		if (inComment) nodes.push({ type: "text", value: text });
+		else nodes.push(...parseText(text));
+	};
 	let cursor = 0;
 
-	for (const match of value.matchAll(INLINE_MATH_PATTERN)) {
+	for (const match of value.matchAll(pattern)) {
 		const start = match.index ?? 0;
-		if (start > cursor) nodes.push(...parseText(value.slice(cursor, start)));
-		const expression = match[1] ?? "";
-		nodes.push(h("span", { class: "pseudocode-math" }, [{ type: "text", value: expression }]));
+		if (start > cursor) appendText(value.slice(cursor, start));
+
+		if (match[1] !== undefined) {
+			nodes.push(h("span", { class: "pseudocode-math" }, [{ type: "text", value: match[1] }]));
+		} else {
+			nodes.push(h("span", { class: "pseudocode-comment" }, parseInline(match[0], true)));
+		}
 		cursor = start + match[0].length;
 	}
 
-	if (cursor < value.length) nodes.push(...parseText(value.slice(cursor)));
+	if (cursor < value.length) appendText(value.slice(cursor));
 	return nodes;
 }
 
@@ -134,7 +141,11 @@ export const remarkPseudocode: Plugin<[], Root> = () => (tree) => {
 
 		parent.children[index] = h(
 			"figure",
-			{ "aria-label": title ? `${captionLabel}: ${title}` : captionLabel, class: "pseudocode" },
+			{
+				"aria-label": title ? `${captionLabel}: ${title}` : captionLabel,
+				class: "pseudocode",
+				tabindex: 0,
+			},
 			[
 				h("figcaption", { class: "pseudocode-caption" }, captionChildren),
 				...(inputRows.length > 0 ? [h("div", { class: "pseudocode-inputs" }, inputRows)] : []),

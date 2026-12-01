@@ -253,9 +253,9 @@ inline KaTeX expressions:
 ```pseudocode title="Policy iteration algorithm" number=2
 @require The probability model $p(r|s,a)$ and $p(s'|s,a)$ for all $(s,a)$ are known
 @ensure Optimal state value and optimal policy
-Initialize $\pi_0$
+Initialize $\pi_0$ {Initial policy $\pi_0$ for evaluation}
 while $\pi_k$ has not converged, for the $k$th iteration, do
-  // Policy evaluation
+  // Policy evaluation for $v_{\pi_k}$
   Initialize an arbitrary $v_{\pi_k}^{(0)}$
   while $v_{\pi_k}^{(j)}$ has not converged, for the $j$th iteration, do
     for every state $s \in \mathcal{S}$, do
