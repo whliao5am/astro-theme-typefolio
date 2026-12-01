@@ -1,5 +1,6 @@
 ---
 import BaseHead from "@/components/BaseHead.astro";
+import GithubCards from "@/components/GithubCards.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 import SkipLink from "@/components/SkipLink.astro";
@@ -33,6 +34,7 @@ const {
 			<slot />
 		</main>
 		<Footer />
+		<GithubCards />
 		<script>
 			import { pangu } from "pangu/browser";
 
