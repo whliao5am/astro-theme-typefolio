@@ -1,19 +1,6 @@
-import path from "node:path";
 import { siteConfig } from "../site.config";
 
 const siteOrigin = new URL(siteConfig.url).origin;
-
-export function getPostIdFromFilePath(filePath: string): string | undefined {
-	const normalizedPath = filePath.split(path.sep).join("/");
-	const contentRoot = "/src/content/blog/";
-	const rootIndex = normalizedPath.lastIndexOf(contentRoot);
-	if (rootIndex === -1) return;
-
-	const relativePath = normalizedPath.slice(rootIndex + contentRoot.length);
-	const withoutExtension = relativePath.replace(/\.(md|mdx)$/u, "");
-
-	return withoutExtension.replace(/\/index$/u, "");
-}
 
 export function resolvePostLinkToId(
 	href: string,
@@ -21,12 +8,17 @@ export function resolvePostLinkToId(
 ): string | undefined {
 	if (!href || href.startsWith("#")) return;
 
-	const baseUrl = new URL(`/blog/${currentPostId ? `${currentPostId}/` : ""}`, siteConfig.url);
-	const resolvedUrl = new URL(href, baseUrl);
-	if (resolvedUrl.origin !== siteOrigin) return;
+	try {
+		const baseUrl = new URL(`/blog/${currentPostId ? `${currentPostId}/` : ""}`, siteConfig.url);
+		const resolvedUrl = new URL(href, baseUrl);
+		if (resolvedUrl.origin !== siteOrigin) return;
 
-	const pathSegments = resolvedUrl.pathname.split("/").filter(Boolean);
-	if (!["blog"].includes(pathSegments[0] ?? "") || pathSegments.length < 2) return;
+		const pathSegments = resolvedUrl.pathname.split("/").filter(Boolean);
+		if (pathSegments[0] !== "blog" || pathSegments.length < 2) return;
 
-	return pathSegments.slice(1).join("/");
+		return decodeURIComponent(pathSegments.slice(1).join("/")).normalize("NFC");
+	} catch {
+		// Malformed URLs or percent escapes are not links to a known post.
+		return;
+	}
 }
