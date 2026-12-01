@@ -136,7 +136,6 @@ To build and preview production output locally:
 
 ```bash
 pnpm build
-pnpm blogbuild
 pnpm preview
 ```
 
@@ -146,8 +145,8 @@ pnpm preview
 | :------------------- | :------------------------------------------------------------- |
 | `pnpm install`       | Install dependencies                                           |
 | `pnpm dev`           | Start the local dev server at `localhost:4321`                 |
-| `pnpm build`         | Build the production site to `./dist/`                         |
-| `pnpm blogbuild`     | Generate the Pagefind search index from `./dist/`              |
+| `pnpm build`         | Build the production site and Pagefind search index to `./dist/` |
+| `pnpm blogbuild`     | Regenerate only the Pagefind search index from an existing `./dist/` |
 | `pnpm preview`       | Preview the production build locally                           |
 | `pnpm check`         | Run Astro type/content checks and Biome validation             |
 | `pnpm lint`          | Apply Biome fixes where possible                               |
@@ -336,11 +335,10 @@ images:
 
 Typefolio uses [Pagefind](https://pagefind.app/) for static search.
 
-Build the site first, then generate the search index:
+The production build generates the site and its search index together:
 
 ```bash
 pnpm build
-pnpm blogbuild
 ```
 
 Preview the built site with:
@@ -349,7 +347,9 @@ Preview the built site with:
 pnpm preview
 ```
 
-Search is based on the built output in `dist/`, so it does not reflect production-like behavior until after `pnpm build` and `pnpm blogbuild` have run.
+Search is based on the built output in `dist/`, so it is available after `pnpm build`, including in
+hosting environments that use this default build command. `pnpm blogbuild` remains available to
+regenerate the index without rebuilding the site. Development mode does not generate a search index.
 
 ## Comments
 

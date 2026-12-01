@@ -7,7 +7,7 @@
 		"postinstall": "npm rebuild sharp --force",
 		"dev": "astro dev",
 		"start": "astro dev",
-		"build": "astro build",
+		"build": "astro build && pagefind --site dist",
 		"blogbuild": "pagefind --site dist",
 		"preview": "astro preview",
 		"check": "astro check && biome check",
