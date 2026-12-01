@@ -209,6 +209,70 @@ Image in the same folder: `src/content/blog/markdown-elements/logo.webp`
 
 ![Astro theme typefolio logo](./logo.webp)
 
+In `.md` files, set a responsive width by appending a width attribute directly after the image:
+
+![Astro theme typefolio logo at half width](./logo.webp){width=50%}
+
+Percentages greater than `0%` and up to `100%`, and pixel widths from `1px` to `4096px`, are supported.
+Images remain constrained to the article body.
+
+In `.mdx` files, escape both braces so MDX does not interpret the width attribute as a JavaScript
+expression:
+
+```mdx
+![Astro theme typefolio logo at three-quarter width](./logo.webp)\{width=75%\}
+![Astro theme typefolio logo at a fixed width](./logo.webp)\{width=480px\}
+```
+
+The width suffix is a Typefolio extension. MDX authors can also use Astro's `Image` component from
+`astro:assets` when they need more control over image attributes.
+
+## Article layout
+
+Blog posts retain the original layout by default. Set `blogLayoutConfig.articleWidth` in
+`src/site.config.ts` to `"80ch"` to opt into a wider article body, or `"default"` to keep the original
+width. Other pages keep their existing widths.
+
+The desktop table of contents scrolls independently once it exceeds `60vh` in either mode. On smaller
+screens, the layout remains a single column.
+
+## Colored text
+
+Text directives provide a small theme-aware palette for technical emphasis:
+
+:red[Red text], :blue[blue text], :green[green text], :orange[orange text], :yellow[yellow text],
+:purple[purple text], :pink[pink text], :teal[teal text], and :gray[gray text].
+
+The generic form works too: :color[theme-aware blue text]{color=blue}.
+
+## Pseudocode
+
+Pseudocode fences render numbered, indented algorithms with optional inputs, outputs, comments, and
+inline KaTeX expressions:
+
+```pseudocode title="Policy iteration algorithm" number=2
+@require The probability model $p(r|s,a)$ and $p(s'|s,a)$ for all $(s,a)$ are known
+@ensure Optimal state value and optimal policy
+Initialize $\pi_0$
+while $\pi_k$ has not converged, for the $k$th iteration, do
+  // Policy evaluation
+  Initialize an arbitrary $v_{\pi_k}^{(0)}$
+  while $v_{\pi_k}^{(j)}$ has not converged, for the $j$th iteration, do
+    for every state $s \in \mathcal{S}$, do
+      $v_{\pi_k}^{(j+1)}(s) = \sum_a \pi_k(a|s)[\sum_r p(r|s,a)r + \gamma \sum_{s'}p(s'|s,a)v_{\pi_k}^{(j)}(s')]$
+    end for
+  end while
+  // Policy improvement
+  for every state $s \in \mathcal{S}$, do
+    for every action $a \in \mathcal{A}$, do
+      $q_{\pi_k}(s,a) = \sum_r p(r|s,a)r + \gamma \sum_{s'}p(s'|s,a)v_{\pi_k}(s')$
+    end for
+    $a_k^*(s) = \arg\max_a q_{\pi_k}(s,a)$
+    $\pi_{k+1}(a|s) = 1$ if $a=a_k^*$, and $\pi_{k+1}(a|s)=0$ otherwise
+  end for
+end while
+```
+
 ## Links
 
 [Content from markdown-it](https://markdown-it.github.io/)

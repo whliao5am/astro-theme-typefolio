@@ -42,6 +42,11 @@ export const commentDisplayConfig = {
 	giscus: true,
 } as const;
 
+// Keep the original reading layout, or opt into wider technical articles.
+export const blogLayoutConfig: { articleWidth: "default" | "80ch" } = {
+	articleWidth: "default",
+};
+
 // Used to generate links in both the Header & Footer.
 export const menuLinks: { path: string; title: string }[] = [
 	{

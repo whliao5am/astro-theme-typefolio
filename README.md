@@ -28,6 +28,10 @@ Typefolio is a professional, elegant, static-fast publishing template built with
   - [Configure](#configure)
   - [Adding Posts, Galleries, and Tags](#adding-posts-galleries-and-tags)
     - [Post Frontmatter](#post-frontmatter)
+    - [Technical Writing Syntax](#technical-writing-syntax)
+      - [Image width](#image-width)
+      - [Text color](#text-color)
+      - [Pseudocode](#pseudocode)
     - [Tag Frontmatter](#tag-frontmatter)
     - [Gallery Frontmatter](#gallery-frontmatter)
   - [Search](#search)
@@ -52,6 +56,8 @@ Typefolio is a professional, elegant, static-fast publishing template built with
   - [Admonitions](https://astro-cactus.chriswilliams.dev/posts/markdown-elements/admonitions/) card
   - [Expressive Code](https://expressive-code.com/) code blocks and syntax highlighter
   - Github card
+  - Responsive image sizing, text colors, and pseudocode blocks
+  - Optional wider article layout with an independently scrollable table of contents
 - Project pages and showcase sections
 - Gallery index with horizontally scrollable photography collections
 - Local bilingual font 🇬🇧 🇨🇳
@@ -155,6 +161,7 @@ pnpm preview
   - Set `siteConfig.url` to your own production domain.
   - Update `giscusConfig` with your repository and discussion category details.
   - Toggle comment blocks through `commentDisplayConfig`.
+  - Set `blogLayoutConfig.articleWidth` to `"default"` to preserve the original blog layout (the default), or `"80ch"` to opt into a wider article layout. The desktop table of contents scrolls independently in both modes; other pages keep their existing widths.
 - Edit `astro.config.ts` when you need to change integrations or site-wide markdown behavior.
   - KaTeX, autolinked headings, external link behavior, backlinks, admonitions, and reading-time support are wired here.
   - The web manifest and icon generation settings also live here.
@@ -218,6 +225,76 @@ pinned: true
 giscus: true
 ---
 ```
+
+### Technical Writing Syntax
+
+Blog posts preserve the original layout by default. To use a wider reading layout, change
+`blogLayoutConfig.articleWidth` in `src/site.config.ts` from `"default"` to `"80ch"`. The wider mode caps
+the article body at `80ch`. In both modes, the desktop table of contents has its own scrollbar when it
+exceeds `60vh`, smaller screens use a single column, and other pages retain their existing widths.
+
+#### Image width
+
+In `.md` files, append a width attribute directly after a Markdown image. Percentages greater than
+`0%` and up to `100%`, and pixel widths from `1px` to `4096px`, are supported; images never overflow the
+article body.
+
+```md
+![Architecture diagram](./architecture.png){width=75%}
+![Detail view](./detail.png){width=480px}
+```
+
+In `.mdx` files, escape both braces so MDX treats the attribute as text for the image-width plugin
+instead of parsing it as a JavaScript expression:
+
+```mdx
+![Architecture diagram](./architecture.png)\{width=75%\}
+![Detail view](./detail.png)\{width=480px\}
+```
+
+This width suffix is a Typefolio extension. For more control over image attributes in MDX, you can
+also import Astro's [`Image` component](https://docs.astro.build/en/guides/images/#images-in-mdx-files)
+from `astro:assets`.
+
+#### Text color
+
+Use a text directive with one of the theme-aware colors: `red`, `blue`, `green`, `orange`, `yellow`,
+`purple`, `pink`, `teal`, or `gray`.
+
+```md
+:red[Important result]
+:color[Alternative form]{color=blue}
+```
+
+Colors adapt to light and dark themes. Do not use color as the only way to communicate meaning.
+
+#### Pseudocode
+
+Use a `pseudocode` fence for paper-style algorithms. The optional `title` (or `caption`) and `number`
+metadata create the caption. `@require` and `@ensure` describe inputs and outputs. Two spaces or one tab
+add one indentation level; common control-flow keywords are emphasized automatically. Text inside
+braces or after `//` is treated as a comment, and inline `$...$` expressions are rendered with KaTeX.
+
+````md
+```pseudocode title="Policy iteration algorithm" number=2
+@require Probability models $p(r|s,a)$ and $p(s'|s,a)$
+@ensure Optimal state value and optimal policy
+Initialize $\pi_0$
+while $\pi_k$ has not converged do
+  // Policy evaluation
+  Initialize an arbitrary $v_{\pi_k}^{(0)}$
+  while $v_{\pi_k}^{(j)}$ has not converged do
+    for every state $s \in \mathcal{S}$ do
+      Update $v_{\pi_k}^{(j+1)}(s)$ {Bellman expectation backup}
+    end for
+  end while
+  // Policy improvement
+  for every state $s \in \mathcal{S}$ do
+    Improve $\pi_{k+1}(a|s)$ greedily
+  end for
+end while
+```
+````
 
 ### Tag Frontmatter
 

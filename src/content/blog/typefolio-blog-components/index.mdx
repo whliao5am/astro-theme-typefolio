@@ -15,6 +15,23 @@ import { Icon } from "astro-icon/components";
 
 This post demonstrates the various blog components and rich-content patterns built into Typefolio. If you want the lower-level Markdown reference, continue with the [Typefolio Markdown Reference](/blog/markdown-elements/).
 
+## Image widths in MDX
+
+Typefolio's image-width extension also works in MDX when you escape both braces. Unescaped braces are JavaScript expressions in MDX, so copying the plain Markdown suffix directly into an `.mdx` file causes a compilation error.
+
+```mdx
+![Typefolio logo](../markdown-elements/logo.webp)\{width=50%\}
+![Typefolio logo](../markdown-elements/logo.webp)\{width=240px\}
+```
+
+The percentage and pixel examples render below. Both remain within the article width on smaller screens.
+
+![Typefolio logo at half width](../markdown-elements/logo.webp)\{width=50%\}
+
+![Typefolio logo at 240 pixels](../markdown-elements/logo.webp)\{width=240px\}
+
+In a plain `.md` file, use `{width=50%}` without the backslashes. For additional image attributes in MDX, you can also import the [`Image` component from `astro:assets`](https://v5.docs.astro.build/en/guides/images/#images-in-mdx-files).
+
 ## Admonitions
 
 Admonitions (also known as “asides”) are useful for providing supportive and/or supplementary information related to your content.
