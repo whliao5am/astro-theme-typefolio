@@ -6,7 +6,7 @@ tags: ["markdown", "writing"]
 pinned: true
 ---
 
-This reference post collects the core Markdown patterns that Typefolio styles well out of the box. For higher-level blog features such as TLDR blocks, GitHub cards, and backlinks, start with [Typefolio Blog Components](/blog/markdown-elements/typefolio-blog-components/).
+This reference post collects the core Markdown patterns that Typefolio styles well out of the box. For higher-level blog features such as TLDR blocks, GitHub cards, and backlinks, start with [Typefolio Blog Components](/blog/typefolio-blog-components/).
 
 ## Heading hierarchy
 
