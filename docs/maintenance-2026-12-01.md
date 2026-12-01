@@ -1,8 +1,9 @@
 # Astro 7 migration and blog maintenance — 2026-12-01
 
-All twelve topic branches start independently from `ba074bb5f6ba7fd920d63379acc38f4b1cce8acf`.
+The first twelve topic branches start independently from `ba074bb5f6ba7fd920d63379acc38f4b1cce8acf`.
 The `integration/astro7-blog-maintenance` branch combines them with one merge commit per topic.
 The `main` branch is unchanged by this maintenance batch.
+The follow-up `fix/article-word-wrap` branch starts from integration commit `02eb293`.
 
 ## Branches and rollback points
 
@@ -21,6 +22,8 @@ The `main` branch is unchanged by this maintenance batch.
 | [fix/pseudocode-comments](https://github.com/whliao5am/astro-theme-typefolio/tree/fix/pseudocode-comments)       | Formulas in comments and keyboard scrolling     | `d271518`    | `8601930`         |
 | [fix/search-build](https://github.com/whliao5am/astro-theme-typefolio/tree/fix/search-build)                     | Search index in default production build        | `456cce6`    | `c95833f`         |
 
+| [fix/article-word-wrap](https://github.com/whliao5am/astro-theme-typefolio/tree/fix/article-word-wrap) | Correct invalid wrapping utility for long inline code | `a696366` | `e4d95a1` |
+
 ## Runtime and dependency choices
 
 - Astro 7.4.13, MDX 8.1.6, Tailwind 4.3.5, Pangu 10.4.1, Satori 0.64.3, Sharp 0.35.6, Biome 2.6.9 and Pagefind 1.6.0.
@@ -37,13 +40,14 @@ The `main` branch is unchanged by this maintenance batch.
 - Integrated `pnpm build`: 21 pages plus the Pagefind index (6 searchable article pages).
 - Chromium checks: real client navigation, observer cleanup, GitHub card remount, theme persistence, search results, MDX image widths at 375/768/1024/1440px, article metadata and keyboard focus.
 - Automated axe checks: no A/AA violations in the sampled home/article pages at mobile/desktop sizes in light/dark themes. This is a sampled automated check, not a full accessibility certification.
+- Follow-up mobile regression: replacing the invalid `wrap-break-words` class with `wrap-break-word` prevents long inline code from widening the page, while preserving the article container width.
 - All internal file and fragment links across the 21 generated pages resolve.
 - Topic fixtures covered valid/invalid dates, 13 special tag labels, Unicode and reference links, custom slugs, duplicate backlinks and 10 pseudocode parser cases.
 - External GitHub/Giscus responses were stubbed in browser regressions to make navigation tests deterministic; live comment authentication was not part of this batch.
 
 ## Review and rollback
 
-Review a topic alone by comparing its branch against `ba074bb`. Review the complete result using the integration branch.
+Review an original topic alone by comparing its branch against `ba074bb`; compare `fix/article-word-wrap` against `02eb293`. Review the complete result using the integration branch.
 Merge the integration PR with a merge commit to preserve this history.
 
 To revert a topic from an integration-based checkout, create a new branch and revert its **Integration merge** from the table:
