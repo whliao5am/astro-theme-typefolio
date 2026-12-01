@@ -208,6 +208,9 @@ Gallery entries use directory-based content, and images can be referenced with r
 | `pinned`      | Optional boolean to feature a post in pinned sections. Defaults to `false`.                   |
 | `giscus`      | Optional boolean to disable Giscus for a specific post. Defaults to `true`.                   |
 
+Dates accept quoted strings or unquoted YAML dates in posts and galleries. Prefer ISO `YYYY-MM-DD`
+values; invalid dates fail content validation. Omit `updatedDate` until a post has been updated.
+
 Example:
 
 ```yaml
