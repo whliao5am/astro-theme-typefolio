@@ -12,6 +12,11 @@
 	scrollbar-width: thin;
 }
 
+.pseudocode:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 3px;
+}
+
 figure.pseudocode > figcaption.pseudocode-caption {
 	min-width: max-content;
 	padding: 0.35rem 0.25rem 0.3rem;
