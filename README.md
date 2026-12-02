@@ -2,10 +2,10 @@
 
 ![Typefolio banner](./.github/assets/readme-banner.png)
 
-[![Astro 5](https://img.shields.io/badge/Astro-5.18-FF5D01?logo=astro&logoColor=white)](https://astro.build/)
-[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.2-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![TypeScript 5](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Node.js 22](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Astro 7](https://img.shields.io/badge/Astro-7.4-FF5D01?logo=astro&logoColor=white)](https://astro.build/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![TypeScript 6](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js 24](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/970d38f7-2f07-45b6-a7bc-3d39f7d2c217/deploy-status)](https://app.netlify.com/projects/sweet-concha-5f5cbf/deploys)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f)](./LICENSE)
@@ -136,7 +136,6 @@ To build and preview production output locally:
 
 ```bash
 pnpm build
-pnpm blogbuild
 pnpm preview
 ```
 
@@ -146,8 +145,8 @@ pnpm preview
 | :------------------- | :------------------------------------------------------------- |
 | `pnpm install`       | Install dependencies                                           |
 | `pnpm dev`           | Start the local dev server at `localhost:4321`                 |
-| `pnpm build`         | Build the production site to `./dist/`                         |
-| `pnpm blogbuild`     | Generate the Pagefind search index from `./dist/`              |
+| `pnpm build`         | Build the production site and Pagefind search index to `./dist/` |
+| `pnpm blogbuild`     | Regenerate only the Pagefind search index from an existing `./dist/` |
 | `pnpm preview`       | Preview the production build locally                           |
 | `pnpm check`         | Run Astro type/content checks and Biome validation             |
 | `pnpm lint`          | Apply Biome fixes where possible                               |
@@ -156,6 +155,10 @@ pnpm preview
 | `pnpm hooks:run`     | Run both the `pre-commit` and `pre-push` hook suites manually  |
 
 ## Configure
+
+Use Node.js 24 LTS (24.15.0 or newer, as selected by `.nvmrc`) and pnpm 10.34.9.
+The project explicitly uses the Unified Markdown processor to preserve its remark/rehype plugins in
+Astro 7, and MDX inherits that configuration.
 
 - Edit `src/site.config.ts` to update the site title, author, description, locale, menu links, URL, and Giscus configuration.
   - Set `siteConfig.url` to your own production domain.
@@ -208,6 +211,9 @@ Gallery entries use directory-based content, and images can be referenced with r
 | `draft`       | Optional boolean to exclude a post from production-facing output. Defaults to `false`.        |
 | `pinned`      | Optional boolean to feature a post in pinned sections. Defaults to `false`.                   |
 | `giscus`      | Optional boolean to disable Giscus for a specific post. Defaults to `true`.                   |
+
+Dates accept quoted strings or unquoted YAML dates in posts and galleries. Prefer ISO `YYYY-MM-DD`
+values; invalid dates fail content validation. Omit `updatedDate` until a post has been updated.
 
 Example:
 
@@ -298,6 +304,11 @@ end while
 
 ### Tag Frontmatter
 
+Tag labels may contain spaces, Unicode, and punctuation. Simple tag URLs such as `/tags/markdown/`
+stay unchanged. Other characters are escaped into stable URL-safe slugs (for example, `c#` becomes
+`/tags/c~23~/`), while the original label remains visible. Use the generated tag links rather than
+constructing a URL from the label. Escaping is collision-free, including literal tildes.
+
 | Property      | Description                           |
 | :------------ | :------------------------------------ |
 | `title`       | Optional custom tag page title.       |
@@ -336,11 +347,10 @@ images:
 
 Typefolio uses [Pagefind](https://pagefind.app/) for static search.
 
-Build the site first, then generate the search index:
+The production build generates the site and its search index together:
 
 ```bash
 pnpm build
-pnpm blogbuild
 ```
 
 Preview the built site with:
@@ -349,7 +359,9 @@ Preview the built site with:
 pnpm preview
 ```
 
-Search is based on the built output in `dist/`, so it does not reflect production-like behavior until after `pnpm build` and `pnpm blogbuild` have run.
+Search is based on the built output in `dist/`, so it is available after `pnpm build`, including in
+hosting environments that use this default build command. `pnpm blogbuild` remains available to
+regenerate the index without rebuilding the site. Development mode does not generate a search index.
 
 ## Comments
 

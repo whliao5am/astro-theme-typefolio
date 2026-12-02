@@ -1,11 +1,13 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 function removeDupsAndLowerCase(array: string[]) {
 	return [...new Set(array.map((str) => str.toLowerCase()))];
 }
 
 const titleSchema = z.string().max(60);
+const dateSchema = z.union([z.string(), z.date()]).pipe(z.coerce.date());
 
 const baseSchema = z.object({
 	title: titleSchema,
@@ -26,14 +28,8 @@ const blog = defineCollection({
 			ogImage: z.string().optional(),
 			tldr: z.array(z.string().trim().min(1)).default([]),
 			tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
-			publishDate: z
-				.string()
-				.or(z.date())
-				.transform((val) => new Date(val)),
-			updatedDate: z
-				.string()
-				.optional()
-				.transform((str) => (str ? new Date(str) : undefined)),
+			publishDate: dateSchema,
+			updatedDate: dateSchema.optional(),
 			pinned: z.boolean().default(false),
 			giscus: z.boolean().default(true),
 		}),
@@ -53,10 +49,7 @@ const gallery = defineCollection({
 		baseSchema.extend({
 			description: z.string(),
 			draft: z.boolean().default(false),
-			publishDate: z
-				.string()
-				.or(z.date())
-				.transform((val) => new Date(val)),
+			publishDate: dateSchema,
 			tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
 			images: z.array(
 				z.object({

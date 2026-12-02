@@ -7,7 +7,7 @@ import "@/styles/global.css";
 
 type Props = SiteMeta;
 
-const { articleDate, description, ogImage, title } = Astro.props;
+const { articleDate, articleModifiedDate, description, ogImage, title } = Astro.props;
 
 const titleSeparator = "•";
 const siteTitle = `${title} ${titleSeparator} ${siteConfig.title}`;
@@ -58,6 +58,9 @@ const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png", Astro.url
 		<>
 			<meta content={siteConfig.author} property="article:author" />
 			<meta content={articleDate} property="article:published_time" />
+			{articleModifiedDate && (
+				<meta content={articleModifiedDate} property="article:modified_time" />
+			)}
 		</>
 	)
 }
